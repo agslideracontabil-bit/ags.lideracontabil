@@ -14,31 +14,13 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
-async function fetchProfile(user: User): Promise<Profile | null> {
-  const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()
+async function fetchProfile(userId: string): Promise<Profile | null> {
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single()
   if (error) {
     console.error('Erro ao carregar perfil:', error.message)
     return null
   }
-  if (data) return data as Profile
-
-  // Primeiro login após o cadastro: ainda não existe linha em profiles, cria com o papel padrão.
-  const { data: created, error: insertError } = await supabase
-    .from('profiles')
-    .insert({
-      id: user.id,
-      full_name: (user.user_metadata?.full_name as string | undefined) || user.email || 'Usuário',
-      email: user.email ?? '',
-      role: 'usuario',
-    })
-    .select('*')
-    .single()
-
-  if (insertError) {
-    console.error('Erro ao criar perfil:', insertError.message)
-    return null
-  }
-  return created as Profile
+  return data as Profile
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -53,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return
       setSession(data.session)
       if (data.session?.user) {
-        const p = await fetchProfile(data.session.user)
+        const p = await fetchProfile(data.session.user.id)
         if (active) setProfile(p)
       }
       if (active) setLoading(false)
@@ -62,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: subscription } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       setSession(newSession)
       if (newSession?.user) {
-        const p = await fetchProfile(newSession.user)
+        const p = await fetchProfile(newSession.user.id)
         setProfile(p)
       } else {
         setProfile(null)

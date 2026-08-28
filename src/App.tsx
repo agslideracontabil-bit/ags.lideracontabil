@@ -3,7 +3,6 @@ import { AuthProvider } from './contexts/AuthContext'
 import { RequireRole } from './components/RequireRole'
 import { AppLayout } from './components/layout/AppLayout'
 import { Login } from './routes/Login'
-import { Signup } from './routes/Signup'
 import { Dashboard } from './routes/Dashboard'
 import { Tasks } from './routes/Tasks'
 import { Clients } from './routes/Clients'
@@ -17,7 +16,6 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
 
           <Route
             path="/"

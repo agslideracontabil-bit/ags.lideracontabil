@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Button } from '../components/ui/Button'
 import { Input, Label } from '../components/ui/Input'
@@ -47,12 +47,6 @@ export function Login() {
           {submitting ? 'Entrando...' : 'Entrar'}
         </Button>
       </form>
-      <p style={{ fontSize: '0.85rem', color: '#6b7280', marginTop: '1rem' }}>
-        Ainda não tem conta?{' '}
-        <Link to="/signup" style={{ color: 'var(--lc-blue)', fontWeight: 600 }}>
-          Cadastre-se
-        </Link>
-      </p>
     </AuthLayout>
   )
 }

@@ -79,24 +79,45 @@ Cole o conteúdo de `supabase/migrations/0001_init.sql` no SQL Editor do seu pro
 
 Isso cria as tabelas (`profiles`, `clients`, `service_templates`, `task_instances`, `task_dependencies`, `deadline_change_requests`, `audit_log`), habilita RLS com as políticas por papel, e cria as funções `complete_task` e `review_deadline_change_request`.
 
-### Cadastro de usuários
+### Rodando as migrations 0002, 0003 e 0004
 
-Novos usuários criam a própria conta pela tela **Cadastro** do app (link a partir da tela de login), usando `supabase.auth.signUp`. No primeiro login, o front-end cria automaticamente a linha correspondente em `profiles` com papel `usuario` (a policy `usuario cria proprio perfil`, adicionada em `0003_self_signup_profile.sql`, permite isso). Depois é só um `admin_master` entrar na tela **Usuários** e ajustar o papel de cada pessoa.
+Depois da `0001_init.sql`, rode também, na ordem, os arquivos `0002_fix_role_recursion.sql`, `0003_self_signup_profile.sql` e `0004_drop_self_signup_policy.sql` (mesmo processo: colar o conteúdo no SQL Editor e executar, ou `supabase db push` se estiver usando a CLI). O `0004` desfaz o `0003` de propósito — o cadastro de usuários acabou sendo feito só pelo admin (ver abaixo), então a policy de autocadastro não deve ficar ativa.
 
-> Opcional: em Authentication → Providers → Email, você pode desligar **Confirm email** para que o login já funcione logo após o cadastro, sem depender do envio de e-mail de confirmação — recomendado para um app interno como este.
+> **Importante**: em Authentication → Providers (ou Sign In / Providers, dependendo da versão do painel) → Email, deixe **desligado** "Allow new users to sign up" (autocadastro público). Sem a policy do passo acima, um novo usuário criado via `signUp` público nem conseguiria ter uma linha em `profiles`, mas é mais seguro travar isso na origem: cadastros só devem acontecer pela tela **Usuários** do app.
+
+### Cadastro de usuários (tela Usuários → Edge Function `admin-create-user`)
+
+Criar um usuário de fato (Auth + `profiles`) exige a `service_role key`, que nunca deve ir para o front-end. Por isso o botão **Novo usuário**, na tela **Usuários** (só visível para `admin_master`), chama a Edge Function `admin-create-user`, que roda no servidor: ela confere que quem está chamando é `admin_master` (usando o JWT de quem chamou) e só então cria o usuário no Auth (com a senha provisória informada) e a linha em `profiles`, já com o papel escolhido.
+
+**Publicando a function pelo painel do Supabase (sem precisar de terminal/CLI):**
+
+1. No menu lateral do painel do Supabase, clique em **Edge Functions** (ícone de raio/função — é uma seção diferente do **SQL Editor**, que só roda SQL).
+2. Clique em **Create a new function** / **Deploy a new function**.
+3. Nome da function: `admin-create-user` (exatamente esse nome).
+4. Cole o conteúdo de `supabase/functions/admin-create-user/index.ts` no editor de código.
+5. Publique.
+
+Se preferir a CLI:
+
+```bash
+supabase functions deploy admin-create-user --project-ref SEU-PROJECT-REF
+```
+
+Assim como a `generate-monthly-tasks`, ela usa `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`, já injetadas automaticamente pelo runtime — não precisa configurar secrets adicionais.
 
 ### Criando o primeiro usuário admin_master
 
-Como a tela **Usuários** só é visível para quem já é `admin_master`, o primeiro precisa ser promovido manualmente, uma única vez:
+Como a tela **Usuários** só é visível para quem já é `admin_master`, e o cadastro normal exige estar logado como admin, o primeiro precisa ser criado manualmente, uma única vez:
 
-1. Cadastre-se normalmente pela tela **Cadastro** do app e faça login pelo menos uma vez (isso cria a linha em `profiles` com papel `usuario`).
-2. No SQL Editor do Supabase, promova esse usuário:
+1. No painel Supabase → Authentication → Users → **Add user**, crie o usuário com e-mail/senha.
+2. No SQL Editor, insira o perfil correspondente usando o mesmo `id` do usuário criado:
 
    ```sql
-   update profiles set role = 'admin_master' where email = 'seu-email@lideracontabil.com.br';
+   insert into profiles (id, full_name, email, role)
+   values ('uuid-do-usuario-criado', 'Nome Completo', 'email@lideracontabil.com.br', 'admin_master');
    ```
 
-3. Dê um refresh no app logado — a partir daí esse usuário já enxerga e gerencia todo o resto, incluindo o papel dos demais usuários que forem se cadastrando.
+3. A partir daí, faça login com esse usuário e cadastre todo mundo pela tela **Usuários → Novo usuário**.
 
 ## 5. Rodar localmente
 
