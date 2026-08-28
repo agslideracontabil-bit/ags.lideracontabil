@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react'
-import { createUser, fetchProfiles, updateProfile, ROLE_OPTIONS } from '../features/users/api'
+import { fetchProfiles, updateProfile, ROLE_OPTIONS } from '../features/users/api'
 import type { Profile, UserRole } from '../types/db'
 import { Card } from '../components/ui/Card'
-import { Button } from '../components/ui/Button'
-import { Input, Label, Select } from '../components/ui/Input'
-import { Modal } from '../components/ui/Modal'
+import { Select } from '../components/ui/Input'
 
 export function Users() {
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [showNewUser, setShowNewUser] = useState(false)
 
   function load() {
     setLoading(true)
@@ -44,10 +41,12 @@ export function Users() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 style={{ color: 'var(--lc-navy)', marginTop: 0 }}>Usuários</h1>
-        <Button onClick={() => setShowNewUser(true)}>Novo usuário</Button>
-      </div>
+      <h1 style={{ color: 'var(--lc-navy)', marginTop: 0 }}>Usuários</h1>
+      <p style={{ color: '#6b7280', fontSize: '0.85rem', maxWidth: 640 }}>
+        Novos usuários criam a própria conta pela tela de <strong>Cadastro</strong> (link na tela de login) — eles
+        entram com papel <strong>Usuário</strong> por padrão. Ajuste o papel de cada um aqui assim que aparecerem
+        na lista abaixo.
+      </p>
 
       {error && <div style={{ color: 'var(--lc-danger)', marginBottom: '1rem' }}>{error}</div>}
 
@@ -98,77 +97,6 @@ export function Users() {
           </table>
         )}
       </Card>
-
-      {showNewUser && (
-        <NewUserModal
-          onClose={() => setShowNewUser(false)}
-          onCreated={() => {
-            setShowNewUser(false)
-            load()
-          }}
-        />
-      )}
     </div>
-  )
-}
-
-function NewUserModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
-  const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [role, setRole] = useState<UserRole>('usuario')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function handleSave() {
-    setSaving(true)
-    setError(null)
-    try {
-      await createUser({ email, full_name: fullName, password, role })
-      onCreated()
-    } catch (err) {
-      setError((err as Error).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <Modal title="Novo usuário" onClose={onClose}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-        <div>
-          <Label>Nome completo</Label>
-          <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
-        </div>
-        <div>
-          <Label>E-mail</Label>
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </div>
-        <div>
-          <Label>Senha provisória</Label>
-          <Input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={6}
-            placeholder="mínimo 6 caracteres"
-          />
-        </div>
-        <div>
-          <Label>Papel</Label>
-          <Select value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
-            {ROLE_OPTIONS.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </Select>
-        </div>
-        {error && <div style={{ color: 'var(--lc-danger)', fontSize: '0.85rem' }}>{error}</div>}
-        <Button onClick={handleSave} disabled={saving || !fullName || !email || password.length < 6}>
-          {saving ? 'Criando...' : 'Criar usuário'}
-        </Button>
-      </div>
-    </Modal>
   )
 }
