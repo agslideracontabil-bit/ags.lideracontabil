@@ -81,9 +81,9 @@ Isso cria as tabelas (`profiles`, `clients`, `service_templates`, `task_instance
 
 ### Criando o primeiro usuário admin_master
 
-O schema não cria automaticamente uma linha em `profiles` ao cadastrar um usuário no Supabase Auth (não há trigger `on auth.users insert` no SQL fornecido). Para o primeiro acesso:
+O schema não cria automaticamente uma linha em `profiles` ao cadastrar um usuário no Supabase Auth (não há trigger `on auth.users insert` no SQL fornecido), e a tela **Usuários** do app só existe para quem já está logado como `admin_master`. Então o primeiro admin precisa ser criado manualmente, uma única vez:
 
-1. No painel Supabase → Authentication → Users → **Add user** (ou **Invite**), crie o usuário com e-mail/senha.
+1. No painel Supabase → Authentication → Users → **Add user**, crie o usuário com e-mail/senha.
 2. No SQL Editor, insira o perfil correspondente usando o mesmo `id` do usuário criado:
 
    ```sql
@@ -91,7 +91,19 @@ O schema não cria automaticamente uma linha em `profiles` ao cadastrar um usuá
    values ('uuid-do-usuario-criado', 'Nome Completo', 'email@lideracontabil.com.br', 'admin_master');
    ```
 
-3. A partir daí, o próprio admin_master pode gerenciar os demais usuários na tela **Usuários** (convidando pelo painel Supabase e depois ajustando o papel no app).
+3. A partir daí, faça login com esse usuário e cadastre todo mundo pela tela **Usuários → Novo usuário** (ver seção abaixo).
+
+### Cadastro de usuários pela tela Usuários (Edge Function `admin-create-user`)
+
+Criar um usuário de fato (Auth + `profiles`) exige a `service_role key`, que nunca deve ir para o front-end. Por isso o botão **Novo usuário** chama a Edge Function `admin-create-user`, que roda no servidor: ela confere que quem está chamando é `admin_master` (usando o JWT de quem chamou) e só então cria o usuário no Auth (com a senha provisória informada) e a linha em `profiles`.
+
+Deploy da function:
+
+```bash
+supabase functions deploy admin-create-user --project-ref SEU-PROJECT-REF
+```
+
+Assim como a `generate-monthly-tasks`, ela usa `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`, já injetadas automaticamente pelo runtime — não precisa configurar secrets adicionais.
 
 ## 5. Rodar localmente
 
