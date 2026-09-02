@@ -90,7 +90,14 @@ export function Dashboard() {
     <div>
       <h1 style={{ color: 'var(--lc-navy)', marginTop: 0 }}>Dashboard — {competenceLabel}</h1>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+          gap: '1rem',
+          marginBottom: '1.5rem',
+        }}
+      >
         {kpiCards.map((k) => (
           <Card key={k.label}>
             <div style={{ fontSize: '0.78rem', color: 'var(--lc-text-muted)' }}>{k.label}</div>
@@ -99,8 +106,8 @@ export function Dashboard() {
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.25rem' }}>
-        <Select value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} style={{ width: 220 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
+        <Select value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} style={{ width: 220, maxWidth: '100%' }}>
           <option value="">Todos os clientes</option>
           {clients.map((c) => (
             <option key={c.id} value={c.id}>
@@ -108,7 +115,11 @@ export function Dashboard() {
             </option>
           ))}
         </Select>
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as TaskStatus | '')} style={{ width: 200 }}>
+        <Select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as TaskStatus | '')}
+          style={{ width: 200, maxWidth: '100%' }}
+        >
           <option value="">Todos os status</option>
           <option value="pendente">Pendente</option>
           <option value="em_andamento">Em andamento</option>
@@ -123,35 +134,37 @@ export function Dashboard() {
         {loading ? (
           <div>Carregando tarefas...</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
-                <th style={{ padding: '0.5rem' }}>Cliente</th>
-                <th style={{ padding: '0.5rem' }}>Serviço</th>
-                <th style={{ padding: '0.5rem' }}>Vencimento</th>
-                <th style={{ padding: '0.5rem' }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredTasks.map((t) => (
-                <tr key={t.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
-                  <td style={{ padding: '0.5rem' }}>{t.client?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{t.template?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{formatDateBR(t.due_date)}</td>
-                  <td style={{ padding: '0.5rem' }}>
-                    <TaskStatusBadge status={t.status} blockers={blockers[t.id]} />
-                  </td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
+                  <th style={{ padding: '0.5rem' }}>Cliente</th>
+                  <th style={{ padding: '0.5rem' }}>Serviço</th>
+                  <th style={{ padding: '0.5rem' }}>Vencimento</th>
+                  <th style={{ padding: '0.5rem' }}>Status</th>
                 </tr>
-              ))}
-              {filteredTasks.length === 0 && (
-                <tr>
-                  <td colSpan={4} style={{ padding: '1rem', textAlign: 'center', color: 'var(--lc-text-muted)' }}>
-                    Nenhuma tarefa encontrada para os filtros selecionados.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filteredTasks.map((t) => (
+                  <tr key={t.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
+                    <td style={{ padding: '0.5rem' }}>{t.client?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{t.template?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{formatDateBR(t.due_date)}</td>
+                    <td style={{ padding: '0.5rem' }}>
+                      <TaskStatusBadge status={t.status} blockers={blockers[t.id]} />
+                    </td>
+                  </tr>
+                ))}
+                {filteredTasks.length === 0 && (
+                  <tr>
+                    <td colSpan={4} style={{ padding: '1rem', textAlign: 'center', color: 'var(--lc-text-muted)' }}>
+                      Nenhuma tarefa encontrada para os filtros selecionados.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
     </div>

@@ -26,7 +26,7 @@ export function Templates() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 style={{ color: 'var(--lc-navy)' }}>Templates de Serviço</h1>
         <Button onClick={() => setEditing('new')}>Novo template</Button>
       </div>
@@ -35,36 +35,38 @@ export function Templates() {
         {loading ? (
           <div>Carregando...</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
-                <th style={{ padding: '0.5rem' }}>Nome</th>
-                <th style={{ padding: '0.5rem' }}>Dia de vencimento</th>
-                <th style={{ padding: '0.5rem' }}>Depende de</th>
-                <th style={{ padding: '0.5rem' }}>Status</th>
-                <th style={{ padding: '0.5rem' }}>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {templates.map((t) => (
-                <tr key={t.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
-                  <td style={{ padding: '0.5rem' }}>{t.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{t.due_day}</td>
-                  <td style={{ padding: '0.5rem' }}>
-                    {t.depends_on_template_id
-                      ? `${templateName(t.depends_on_template_id)} (−${t.depends_on_offset_months} mês(es))`
-                      : '—'}
-                  </td>
-                  <td style={{ padding: '0.5rem' }}>{t.active ? 'Ativo' : 'Inativo'}</td>
-                  <td style={{ padding: '0.5rem' }}>
-                    <Button variant="ghost" onClick={() => setEditing(t)}>
-                      Editar
-                    </Button>
-                  </td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
+                  <th style={{ padding: '0.5rem' }}>Nome</th>
+                  <th style={{ padding: '0.5rem' }}>Dia de vencimento</th>
+                  <th style={{ padding: '0.5rem' }}>Depende de</th>
+                  <th style={{ padding: '0.5rem' }}>Status</th>
+                  <th style={{ padding: '0.5rem' }}>Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {templates.map((t) => (
+                  <tr key={t.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
+                    <td style={{ padding: '0.5rem' }}>{t.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{t.due_day}</td>
+                    <td style={{ padding: '0.5rem' }}>
+                      {t.depends_on_template_id
+                        ? `${templateName(t.depends_on_template_id)} (−${t.depends_on_offset_months} mês(es))`
+                        : '—'}
+                    </td>
+                    <td style={{ padding: '0.5rem' }}>{t.active ? 'Ativo' : 'Inativo'}</td>
+                    <td style={{ padding: '0.5rem' }}>
+                      <Button variant="ghost" onClick={() => setEditing(t)}>
+                        Editar
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 

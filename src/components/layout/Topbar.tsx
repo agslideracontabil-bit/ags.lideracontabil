@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCompetence } from '../../contexts/CompetenceContext'
 import { fetchPendingRequests } from '../../features/approvals/api'
-import { IconBell, IconChevronLeft, IconChevronRight, IconLogout } from '../ui/Icon'
+import { IconBell, IconChevronLeft, IconChevronRight, IconLogout, IconMenu } from '../ui/Icon'
 
 function initialsFor(fullName: string): string {
   const parts = fullName.trim().split(/\s+/)
@@ -12,7 +12,7 @@ function initialsFor(fullName: string): string {
   return (first + last).toUpperCase()
 }
 
-export function Topbar() {
+export function Topbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const { profile, role, signOut } = useAuth()
   const { label, goToPreviousMonth, goToNextMonth } = useCompetence()
   const navigate = useNavigate()
@@ -50,6 +50,7 @@ export function Topbar() {
 
   return (
     <header
+      className="lc-topbar"
       style={{
         background: '#fff',
         borderBottom: '1px solid var(--lc-border)',
@@ -57,9 +58,30 @@ export function Topbar() {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: '0.75rem',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', minWidth: 0 }}>
+        <button
+          className="lc-hamburger"
+          onClick={onToggleSidebar}
+          aria-label="Abrir menu"
+          style={{
+            border: '1px solid var(--lc-border)',
+            background: 'transparent',
+            borderRadius: 'var(--lc-radius-sm)',
+            width: 30,
+            height: 30,
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            color: 'var(--lc-navy)',
+            marginRight: '0.25rem',
+            flexShrink: 0,
+          }}
+        >
+          <IconMenu />
+        </button>
         <button
           onClick={goToPreviousMonth}
           aria-label="Mês anterior"
@@ -78,7 +100,10 @@ export function Topbar() {
         >
           <IconChevronLeft />
         </button>
-        <span style={{ fontWeight: 600, color: 'var(--lc-navy)', fontSize: '0.92rem', minWidth: 130, textAlign: 'center' }}>
+        <span
+          className="lc-competence-label"
+          style={{ fontWeight: 600, color: 'var(--lc-navy)', fontSize: '0.92rem', minWidth: 130, textAlign: 'center' }}
+        >
           {label}
         </span>
         <button

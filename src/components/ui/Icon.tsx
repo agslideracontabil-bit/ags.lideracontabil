@@ -119,3 +119,19 @@ export function IconLogout(props: SVGProps<SVGSVGElement>) {
     </Svg>
   )
 }
+
+export function IconMenu(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Svg {...props}>
+      <path d="M2.5 5h13M2.5 9h13M2.5 13h13" />
+    </Svg>
+  )
+}
+
+export function IconClose(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Svg {...props}>
+      <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" />
+    </Svg>
+  )
+}

@@ -74,8 +74,8 @@ export function Tasks() {
     <div>
       <h1 style={{ color: 'var(--lc-navy)', marginTop: 0 }}>Tarefas</h1>
 
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.25rem' }}>
-        <Select value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} style={{ width: 220 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
+        <Select value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} style={{ width: 220, maxWidth: '100%' }}>
           <option value="">Todos os clientes</option>
           {clients.map((c) => (
             <option key={c.id} value={c.id}>
@@ -83,7 +83,7 @@ export function Tasks() {
             </option>
           ))}
         </Select>
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ width: 200 }}>
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ width: 200, maxWidth: '100%' }}>
           <option value="">Todos os status</option>
           {STATUS_OPTIONS.map((s) => (
             <option key={s.value} value={s.value}>
@@ -91,7 +91,11 @@ export function Tasks() {
             </option>
           ))}
         </Select>
-        <Select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value as '' | 'current')} style={{ width: 200 }}>
+        <Select
+          value={monthFilter}
+          onChange={(e) => setMonthFilter(e.target.value as '' | 'current')}
+          style={{ width: 200, maxWidth: '100%' }}
+        >
           <option value="">Todos os meses</option>
           <option value="current">{competenceLabel}</option>
         </Select>
@@ -105,52 +109,54 @@ export function Tasks() {
         {loading ? (
           <div>Carregando tarefas...</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
-                <th style={{ padding: '0.5rem' }}>Cliente</th>
-                <th style={{ padding: '0.5rem' }}>Serviço</th>
-                <th style={{ padding: '0.5rem' }}>Vencimento</th>
-                <th style={{ padding: '0.5rem' }}>Status</th>
-                <th style={{ padding: '0.5rem' }}>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tasks.map((t) => (
-                <tr key={t.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
-                  <td style={{ padding: '0.5rem' }}>{t.client?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{t.template?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{formatDateBR(t.due_date)}</td>
-                  <td style={{ padding: '0.5rem' }}>
-                    <TaskStatusBadge
-                      status={t.status}
-                      blockers={blockers[t.id]}
-                      onClick={() => setBlockerModalTask(t)}
-                    />
-                  </td>
-                  <td style={{ padding: '0.5rem', display: 'flex', gap: '0.5rem' }}>
-                    <Button
-                      variant="primary"
-                      disabled={t.status === 'concluida'}
-                      onClick={() => handleComplete(t)}
-                    >
-                      Concluir
-                    </Button>
-                    <Button variant="ghost" onClick={() => setRequestModalTask(t)}>
-                      Solicitar troca de prazo
-                    </Button>
-                  </td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
+                  <th style={{ padding: '0.5rem' }}>Cliente</th>
+                  <th style={{ padding: '0.5rem' }}>Serviço</th>
+                  <th style={{ padding: '0.5rem' }}>Vencimento</th>
+                  <th style={{ padding: '0.5rem' }}>Status</th>
+                  <th style={{ padding: '0.5rem' }}>Ações</th>
                 </tr>
-              ))}
-              {tasks.length === 0 && (
-                <tr>
-                  <td colSpan={5} style={{ padding: '1rem', textAlign: 'center', color: '#6b7280' }}>
-                    Nenhuma tarefa encontrada para os filtros selecionados.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {tasks.map((t) => (
+                  <tr key={t.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
+                    <td style={{ padding: '0.5rem' }}>{t.client?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{t.template?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{formatDateBR(t.due_date)}</td>
+                    <td style={{ padding: '0.5rem' }}>
+                      <TaskStatusBadge
+                        status={t.status}
+                        blockers={blockers[t.id]}
+                        onClick={() => setBlockerModalTask(t)}
+                      />
+                    </td>
+                    <td style={{ padding: '0.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <Button
+                        variant="primary"
+                        disabled={t.status === 'concluida'}
+                        onClick={() => handleComplete(t)}
+                      >
+                        Concluir
+                      </Button>
+                      <Button variant="ghost" onClick={() => setRequestModalTask(t)}>
+                        Solicitar troca de prazo
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+                {tasks.length === 0 && (
+                  <tr>
+                    <td colSpan={5} style={{ padding: '1rem', textAlign: 'center', color: '#6b7280' }}>
+                      Nenhuma tarefa encontrada para os filtros selecionados.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 

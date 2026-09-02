@@ -25,7 +25,7 @@ export function Clients() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 style={{ color: 'var(--lc-navy)' }}>Clientes</h1>
         {canEdit && <Button onClick={() => setEditing('new')}>Novo cliente</Button>}
       </div>

@@ -40,44 +40,46 @@ export function Approvals() {
         {loading ? (
           <div>Carregando...</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
-                <th style={{ padding: '0.5rem' }}>Cliente</th>
-                <th style={{ padding: '0.5rem' }}>Serviço</th>
-                <th style={{ padding: '0.5rem' }}>Solicitante</th>
-                <th style={{ padding: '0.5rem' }}>Prazo atual</th>
-                <th style={{ padding: '0.5rem' }}>Novo prazo</th>
-                <th style={{ padding: '0.5rem' }}>Motivo</th>
-                <th style={{ padding: '0.5rem' }}>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {requests.map((r) => (
-                <tr key={r.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
-                  <td style={{ padding: '0.5rem' }}>{r.task?.client?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{r.task?.template?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{r.requester?.full_name}</td>
-                  <td style={{ padding: '0.5rem' }}>{formatDateBR(r.current_due_date)}</td>
-                  <td style={{ padding: '0.5rem' }}>{formatDateBR(r.requested_due_date)}</td>
-                  <td style={{ padding: '0.5rem', maxWidth: 220 }}>{r.reason ?? '—'}</td>
-                  <td style={{ padding: '0.5rem', display: 'flex', gap: '0.5rem' }}>
-                    <Button onClick={() => handleReview(r.id, true)}>Aprovar</Button>
-                    <Button variant="danger" onClick={() => handleReview(r.id, false)}>
-                      Rejeitar
-                    </Button>
-                  </td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
+                  <th style={{ padding: '0.5rem' }}>Cliente</th>
+                  <th style={{ padding: '0.5rem' }}>Serviço</th>
+                  <th style={{ padding: '0.5rem' }}>Solicitante</th>
+                  <th style={{ padding: '0.5rem' }}>Prazo atual</th>
+                  <th style={{ padding: '0.5rem' }}>Novo prazo</th>
+                  <th style={{ padding: '0.5rem' }}>Motivo</th>
+                  <th style={{ padding: '0.5rem' }}>Ações</th>
                 </tr>
-              ))}
-              {requests.length === 0 && (
-                <tr>
-                  <td colSpan={7} style={{ padding: '1rem', textAlign: 'center', color: '#6b7280' }}>
-                    Nenhuma solicitação pendente.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {requests.map((r) => (
+                  <tr key={r.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
+                    <td style={{ padding: '0.5rem' }}>{r.task?.client?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{r.task?.template?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{r.requester?.full_name}</td>
+                    <td style={{ padding: '0.5rem' }}>{formatDateBR(r.current_due_date)}</td>
+                    <td style={{ padding: '0.5rem' }}>{formatDateBR(r.requested_due_date)}</td>
+                    <td style={{ padding: '0.5rem', maxWidth: 220 }}>{r.reason ?? '—'}</td>
+                    <td style={{ padding: '0.5rem', display: 'flex', gap: '0.5rem' }}>
+                      <Button onClick={() => handleReview(r.id, true)}>Aprovar</Button>
+                      <Button variant="danger" onClick={() => handleReview(r.id, false)}>
+                        Rejeitar
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+                {requests.length === 0 && (
+                  <tr>
+                    <td colSpan={7} style={{ padding: '1rem', textAlign: 'center', color: '#6b7280' }}>
+                      Nenhuma solicitação pendente.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
     </div>

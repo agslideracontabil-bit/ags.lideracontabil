@@ -44,7 +44,7 @@ export function Users() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 style={{ color: 'var(--lc-navy)', marginTop: 0 }}>Usuários</h1>
         <Button onClick={() => setShowNewUser(true)}>Novo usuário</Button>
       </div>
@@ -55,47 +55,49 @@ export function Users() {
         {loading ? (
           <div>Carregando...</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
-                <th style={{ padding: '0.5rem' }}>Nome</th>
-                <th style={{ padding: '0.5rem' }}>E-mail</th>
-                <th style={{ padding: '0.5rem' }}>Papel</th>
-                <th style={{ padding: '0.5rem' }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {profiles.map((p) => (
-                <tr key={p.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
-                  <td style={{ padding: '0.5rem' }}>{p.full_name}</td>
-                  <td style={{ padding: '0.5rem' }}>{p.email}</td>
-                  <td style={{ padding: '0.5rem' }}>
-                    <Select value={p.role} onChange={(e) => handleRoleChange(p, e.target.value as UserRole)}>
-                      {ROLE_OPTIONS.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {r.label}
-                        </option>
-                      ))}
-                    </Select>
-                  </td>
-                  <td style={{ padding: '0.5rem' }}>
-                    <button
-                      onClick={() => handleToggleActive(p)}
-                      style={{
-                        border: '1px solid var(--lc-border)',
-                        borderRadius: 'var(--lc-radius-sm)',
-                        background: p.active ? '#fff' : '#f3f4f6',
-                        padding: '0.3rem 0.7rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {p.active ? 'Ativo' : 'Inativo'}
-                    </button>
-                  </td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
+                  <th style={{ padding: '0.5rem' }}>Nome</th>
+                  <th style={{ padding: '0.5rem' }}>E-mail</th>
+                  <th style={{ padding: '0.5rem' }}>Papel</th>
+                  <th style={{ padding: '0.5rem' }}>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {profiles.map((p) => (
+                  <tr key={p.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
+                    <td style={{ padding: '0.5rem' }}>{p.full_name}</td>
+                    <td style={{ padding: '0.5rem' }}>{p.email}</td>
+                    <td style={{ padding: '0.5rem' }}>
+                      <Select value={p.role} onChange={(e) => handleRoleChange(p, e.target.value as UserRole)}>
+                        {ROLE_OPTIONS.map((r) => (
+                          <option key={r.value} value={r.value}>
+                            {r.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </td>
+                    <td style={{ padding: '0.5rem' }}>
+                      <button
+                        onClick={() => handleToggleActive(p)}
+                        style={{
+                          border: '1px solid var(--lc-border)',
+                          borderRadius: 'var(--lc-radius-sm)',
+                          background: p.active ? '#fff' : '#f3f4f6',
+                          padding: '0.3rem 0.7rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {p.active ? 'Ativo' : 'Inativo'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 

@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { ConfigMissing } from './components/ConfigMissing'
 import { isSupabaseConfigured } from './lib/supabaseClient'
 import './styles/tokens.css'
+import './styles/layout.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

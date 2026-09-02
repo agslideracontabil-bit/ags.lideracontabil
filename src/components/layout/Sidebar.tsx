@@ -28,11 +28,12 @@ const items: NavItem[] = [
   { to: '/users', label: 'Usuários', icon: IconUsers, roles: ['admin_master'] },
 ]
 
-export function Sidebar() {
+export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { role } = useAuth()
 
   return (
     <aside
+      className={`lc-sidebar${open ? ' lc-sidebar--open' : ''}`}
       style={{
         background: 'var(--lc-navy)',
         color: '#fff',
@@ -64,6 +65,7 @@ export function Sidebar() {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
+              onClick={onNavigate}
               style={({ isActive }) => ({
                 display: 'flex',
                 alignItems: 'center',

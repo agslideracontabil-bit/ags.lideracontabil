@@ -95,7 +95,7 @@ export function Obligations() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 style={{ color: 'var(--lc-navy)' }}>Obrigações e Rotinas</h1>
         {canEdit && <Button onClick={() => setEditing('new')}>Nova obrigação</Button>}
       </div>
