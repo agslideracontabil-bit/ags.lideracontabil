@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { completeTask, fetchTasks, requestDeadlineChange } from '../features/tasks/api'
+import { completeTask, fetchBlockers, fetchTasks, requestDeadlineChange } from '../features/tasks/api'
 import { fetchClients } from '../features/clients/api'
-import type { Client, TaskInstanceWithRelations, TaskStatus } from '../types/db'
+import type { Client, TaskBlocker, TaskInstanceWithRelations, TaskStatus } from '../types/db'
 import { formatDateBR } from '../lib/date'
+import { useCompetence } from '../contexts/CompetenceContext'
 import { Card } from '../components/ui/Card'
 import { Select, Input, Label, Textarea } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
@@ -17,13 +18,17 @@ const STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
 ]
 
 export function Tasks() {
+  const { competenceMonth, label: competenceLabel } = useCompetence()
   const [tasks, setTasks] = useState<TaskInstanceWithRelations[]>([])
+  const [blockers, setBlockers] = useState<Record<string, TaskBlocker[]>>({})
   const [clients, setClients] = useState<Client[]>([])
   const [clientFilter, setClientFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [monthFilter, setMonthFilter] = useState<'' | 'current'>('')
   const [loading, setLoading] = useState(true)
   const [actionError, setActionError] = useState<string | null>(null)
   const [requestModalTask, setRequestModalTask] = useState<TaskInstanceWithRelations | null>(null)
+  const [blockerModalTask, setBlockerModalTask] = useState<TaskInstanceWithRelations | null>(null)
 
   async function load() {
     setLoading(true)
@@ -31,8 +36,10 @@ export function Tasks() {
       const data = await fetchTasks({
         clientId: clientFilter || undefined,
         status: (statusFilter as TaskStatus) || undefined,
+        competenceMonth: monthFilter === 'current' ? competenceMonth : undefined,
       })
       setTasks(data)
+      setBlockers(await fetchBlockers(data.map((t) => t.id)))
     } catch (err) {
       setActionError((err as Error).message)
     } finally {
@@ -47,7 +54,7 @@ export function Tasks() {
   useEffect(() => {
     load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clientFilter, statusFilter])
+  }, [clientFilter, statusFilter, monthFilter, competenceMonth])
 
   async function handleComplete(task: TaskInstanceWithRelations) {
     setActionError(null)
@@ -84,6 +91,10 @@ export function Tasks() {
             </option>
           ))}
         </Select>
+        <Select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value as '' | 'current')} style={{ width: 200 }}>
+          <option value="">Todos os meses</option>
+          <option value="current">{competenceLabel}</option>
+        </Select>
       </div>
 
       {actionError && (
@@ -111,7 +122,11 @@ export function Tasks() {
                   <td style={{ padding: '0.5rem' }}>{t.template?.name}</td>
                   <td style={{ padding: '0.5rem' }}>{formatDateBR(t.due_date)}</td>
                   <td style={{ padding: '0.5rem' }}>
-                    <TaskStatusBadge status={t.status} />
+                    <TaskStatusBadge
+                      status={t.status}
+                      blockers={blockers[t.id]}
+                      onClick={() => setBlockerModalTask(t)}
+                    />
                   </td>
                   <td style={{ padding: '0.5rem', display: 'flex', gap: '0.5rem' }}>
                     <Button
@@ -149,7 +164,51 @@ export function Tasks() {
           }}
         />
       )}
+
+      {blockerModalTask && (
+        <BlockerModal
+          task={blockerModalTask}
+          blockers={blockers[blockerModalTask.id] ?? []}
+          onClose={() => setBlockerModalTask(null)}
+        />
+      )}
     </div>
+  )
+}
+
+function BlockerModal({
+  task,
+  blockers,
+  onClose,
+}: {
+  task: TaskInstanceWithRelations
+  blockers: TaskBlocker[]
+  onClose: () => void
+}) {
+  return (
+    <Modal title="Aguardando dependência" onClose={onClose}>
+      <div style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: '0.75rem' }}>
+        {task.client?.name} — {task.template?.name} só pode ser concluída depois d{blockers.length > 1 ? 'as' : 'a'}:
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+        {blockers.map((b, idx) => {
+          const [year, month] = b.competenceMonth.split('-')
+          return (
+            <div key={idx} style={{ border: '1px solid var(--lc-border)', borderRadius: 'var(--lc-radius-sm)', padding: '0.6rem 0.75rem' }}>
+              <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--lc-navy)' }}>{b.templateName}</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b7280' }}>
+                {b.clientName} — competência {month}/{year}
+              </div>
+            </div>
+          )
+        })}
+        {blockers.length === 0 && (
+          <div style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+            Não foi possível carregar os detalhes (você pode não ter permissão para ver a tarefa que bloqueia esta).
+          </div>
+        )}
+      </div>
+    </Modal>
   )
 }
 

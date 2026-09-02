@@ -27,7 +27,8 @@ export function Modal({
         style={{
           background: '#fff',
           borderRadius: 'var(--lc-radius-lg)',
-          boxShadow: 'var(--lc-shadow-md)',
+          boxShadow: 'var(--lc-shadow-modal)',
+          border: '1px solid var(--lc-border)',
           padding: '1.5rem',
           width: 'min(480px, 92vw)',
           maxHeight: '88vh',

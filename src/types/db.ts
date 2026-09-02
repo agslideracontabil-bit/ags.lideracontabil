@@ -58,6 +58,12 @@ export interface TaskInstanceWithRelations extends TaskInstance {
   assignee: Pick<Profile, 'id' | 'full_name'> | null
 }
 
+export interface TaskBlocker {
+  templateName: string
+  clientName: string
+  competenceMonth: string
+}
+
 export interface DeadlineChangeRequest {
   id: string
   task_instance_id: string

@@ -1,20 +1,31 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import {
+  IconApprovals,
+  IconClients,
+  IconDashboard,
+  IconObligations,
+  IconTasks,
+  IconTemplates,
+  IconUsers,
+} from '../ui/Icon'
+import type { ComponentType, SVGProps } from 'react'
 
 interface NavItem {
   to: string
   label: string
+  icon: ComponentType<SVGProps<SVGSVGElement>>
   roles?: Array<'admin_master' | 'gerencia' | 'usuario'>
 }
 
 const items: NavItem[] = [
-  { to: '/', label: 'Dashboard' },
-  { to: '/tasks', label: 'Tarefas' },
-  { to: '/clients', label: 'Clientes' },
-  { to: '/obligations', label: 'Obrigações', roles: ['gerencia', 'admin_master'] },
-  { to: '/approvals', label: 'Aprovações', roles: ['gerencia', 'admin_master'] },
-  { to: '/templates', label: 'Templates de Serviço', roles: ['admin_master'] },
-  { to: '/users', label: 'Usuários', roles: ['admin_master'] },
+  { to: '/', label: 'Dashboard', icon: IconDashboard },
+  { to: '/tasks', label: 'Tarefas', icon: IconTasks },
+  { to: '/clients', label: 'Clientes', icon: IconClients },
+  { to: '/obligations', label: 'Obrigações', icon: IconObligations, roles: ['gerencia', 'admin_master'] },
+  { to: '/approvals', label: 'Aprovações', icon: IconApprovals, roles: ['gerencia', 'admin_master'] },
+  { to: '/templates', label: 'Templates de Serviço', icon: IconTemplates, roles: ['admin_master'] },
+  { to: '/users', label: 'Usuários', icon: IconUsers, roles: ['admin_master'] },
 ]
 
 export function Sidebar() {
@@ -25,38 +36,52 @@ export function Sidebar() {
       style={{
         background: 'var(--lc-navy)',
         color: '#fff',
-        width: 240,
+        width: 208,
         flexShrink: 0,
-        padding: '1.5rem 1rem',
+        padding: '1.25rem 0.75rem',
         display: 'flex',
         flexDirection: 'column',
-        gap: '0.25rem',
+        gap: '0.15rem',
       }}
     >
-      <div style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '1.5rem', paddingLeft: '0.5rem' }}>
-        Lidera Agenda
+      <div
+        style={{
+          fontWeight: 700,
+          fontSize: '1.05rem',
+          letterSpacing: '0.01em',
+          marginBottom: '1.75rem',
+          paddingLeft: '0.5rem',
+        }}
+      >
+        Lidera Contábil
       </div>
       {items
         .filter((item) => !item.roles || (role && item.roles.includes(role)))
-        .map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            style={({ isActive }) => ({
-              padding: '0.6rem 0.75rem',
-              borderRadius: 'var(--lc-radius-md)',
-              color: '#fff',
-              textDecoration: 'none',
-              fontSize: '0.92rem',
-              fontWeight: isActive ? 700 : 400,
-              background: isActive ? 'rgba(31, 200, 219, 0.18)' : 'transparent',
-              borderLeft: isActive ? '3px solid var(--lc-cyan)' : '3px solid transparent',
-            })}
-          >
-            {item.label}
-          </NavLink>
-        ))}
+        .map((item) => {
+          const Icon = item.icon
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              style={({ isActive }) => ({
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.6rem',
+                padding: '0.55rem 0.65rem',
+                borderRadius: 'var(--lc-radius-sm)',
+                color: '#fff',
+                textDecoration: 'none',
+                fontSize: '0.88rem',
+                fontWeight: isActive ? 600 : 400,
+                background: isActive ? 'var(--lc-sidebar-active)' : 'transparent',
+              })}
+            >
+              <Icon style={{ flexShrink: 0, opacity: 0.9 }} />
+              {item.label}
+            </NavLink>
+          )
+        })}
     </aside>
   )
 }

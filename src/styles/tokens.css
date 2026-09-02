@@ -10,13 +10,18 @@
   --lc-danger: #d1483f;
   --lc-warning: #d9a125;
   --lc-success: #2f9e57;
+  --lc-text-muted: #6b7280;
 
+  /* Cantos moderados — mesmo raio em botões e cards, nada de estilo app consumer */
   --lc-radius-sm: 6px;
-  --lc-radius-md: 10px;
-  --lc-radius-lg: 16px;
+  --lc-radius-md: 8px;
+  --lc-radius-lg: 8px;
 
-  --lc-shadow-sm: 0 1px 2px rgba(10, 47, 107, 0.08);
-  --lc-shadow-md: 0 4px 16px rgba(10, 47, 107, 0.1);
+  /* Separação visual por borda fina, não por sombra. Reservado só para elementos
+     que realmente flutuam sobre o conteúdo (modais). */
+  --lc-shadow-modal: 0 8px 24px rgba(10, 47, 107, 0.16);
+
+  --lc-sidebar-active: rgba(255, 255, 255, 0.12);
 }
 
 * {
