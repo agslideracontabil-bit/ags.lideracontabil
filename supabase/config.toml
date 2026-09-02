@@ -1,1 +1,9 @@
 project_id = "lidera-agenda"
+
+# admin-create-user é chamada via fetch do navegador (Vercel -> Supabase), então o
+# navegador manda um preflight OPTIONS sem Authorization. Com verify_jwt = true
+# (padrão), esse preflight é rejeitado pelo gateway antes de chegar no código da
+# function. A checagem de "quem pode criar usuário" já é feita manualmente dentro
+# da function (via Authorization header), então é seguro desligar aqui.
+[functions.admin-create-user]
+verify_jwt = false

@@ -4,6 +4,8 @@ export type TaskStatus = 'pendente' | 'em_andamento' | 'concluida' | 'atrasada'
 
 export type RequestStatus = 'pendente' | 'aprovado' | 'rejeitado'
 
+export type TaxRegime = 'MEI' | 'Simples Nacional' | 'Lucro Presumido' | 'Lucro Real'
+
 export interface Profile {
   id: string
   full_name: string
@@ -15,8 +17,13 @@ export interface Profile {
 
 export interface Client {
   id: string
+  code: string
   name: string
   cnpj: string | null
+  tax_regime: TaxRegime | null
+  has_employees: boolean
+  contact_name: string | null
+  contact_email: string | null
   active: boolean
   created_at: string
 }

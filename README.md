@@ -79,9 +79,9 @@ Cole o conteúdo de `supabase/migrations/0001_init.sql` no SQL Editor do seu pro
 
 Isso cria as tabelas (`profiles`, `clients`, `service_templates`, `task_instances`, `task_dependencies`, `deadline_change_requests`, `audit_log`), habilita RLS com as políticas por papel, e cria as funções `complete_task` e `review_deadline_change_request`.
 
-### Rodando as migrations 0002, 0003 e 0004
+### Rodando as migrations seguintes
 
-Depois da `0001_init.sql`, rode também, na ordem, os arquivos `0002_fix_role_recursion.sql`, `0003_self_signup_profile.sql` e `0004_drop_self_signup_policy.sql` (mesmo processo: colar o conteúdo no SQL Editor e executar, ou `supabase db push` se estiver usando a CLI). O `0004` desfaz o `0003` de propósito — o cadastro de usuários acabou sendo feito só pelo admin (ver abaixo), então a policy de autocadastro não deve ficar ativa.
+Depois da `0001_init.sql`, rode também, na ordem, os arquivos de `supabase/migrations/`: `0002_fix_role_recursion.sql`, `0003_self_signup_profile.sql`, `0004_drop_self_signup_policy.sql` e `0005_client_registration_fields.sql` (mesmo processo: colar o conteúdo no SQL Editor e executar, ou `supabase db push` se estiver usando a CLI). O `0004` desfaz o `0003` de propósito — o cadastro de usuários acabou sendo feito só pelo admin (ver abaixo), então a policy de autocadastro não deve ficar ativa. O `0005` adiciona os campos de cadastro de cliente (regime tributário, funcionários, sócio/contato, e-mail) e um código amigável (`CLI-001`, `CLI-002`, ...) gerado automaticamente.
 
 > **Importante**: em Authentication → Providers (ou Sign In / Providers, dependendo da versão do painel) → Email, deixe **desligado** "Allow new users to sign up" (autocadastro público). Sem a policy do passo acima, um novo usuário criado via `signUp` público nem conseguiria ter uma linha em `profiles`, mas é mais seguro travar isso na origem: cadastros só devem acontecer pela tela **Usuários** do app.
 
