@@ -1,5 +1,12 @@
 import { supabase } from '../../lib/supabaseClient'
-import type { DueRuleType, Obligation, ObligationClientDate, ObligationInstanceWithRelations, TaxRegime } from '../../types/db'
+import type {
+  AuditLogEntry,
+  DueRuleType,
+  Obligation,
+  ObligationClientDate,
+  ObligationInstanceWithRelations,
+  TaxRegime,
+} from '../../types/db'
 
 export const AREA_OPTIONS = ['Fiscal', 'Contábil', 'DP / Social', 'Geral']
 
@@ -81,12 +88,23 @@ export async function fetchInstances(): Promise<ObligationInstanceWithRelations[
     .from('obligation_instances')
     .select(
       `*,
-      obligation:obligations(id, code, name, alert_days_before),
-      client:clients(id, name)`,
+      obligation:obligations(id, code, name, alert_days_before, client_notice_days),
+      client:clients(id, name, tax_regime)`,
     )
     .order('due_date', { ascending: true })
   if (error) throw error
   return (data ?? []) as unknown as ObligationInstanceWithRelations[]
+}
+
+export async function fetchInstanceHistory(instanceId: string): Promise<AuditLogEntry[]> {
+  const { data, error } = await supabase
+    .from('audit_log')
+    .select('*, changed_by_profile:profiles(full_name)')
+    .eq('table_name', 'obligation_instances')
+    .eq('record_id', instanceId)
+    .order('changed_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as unknown as AuditLogEntry[]
 }
 
 export async function completeInstance(id: string): Promise<void> {

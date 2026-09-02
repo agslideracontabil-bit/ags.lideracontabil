@@ -6,6 +6,7 @@ import {
   deleteClientDate,
   DUE_RULE_OPTIONS,
   fetchClientDates,
+  fetchInstanceHistory,
   fetchInstances,
   fetchObligations,
   fetchRecipientIds,
@@ -17,7 +18,14 @@ import {
 } from '../features/obligations/api'
 import { fetchClients } from '../features/clients/api'
 import { fetchProfiles } from '../features/users/api'
-import type { Client, Obligation, ObligationClientDate, ObligationInstanceWithRelations, Profile } from '../types/db'
+import type {
+  AuditLogEntry,
+  Client,
+  Obligation,
+  ObligationClientDate,
+  ObligationInstanceWithRelations,
+  Profile,
+} from '../types/db'
 import { useAuth } from '../contexts/AuthContext'
 import { formatDateBR } from '../lib/date'
 import { Card } from '../components/ui/Card'
@@ -25,18 +33,31 @@ import { Button } from '../components/ui/Button'
 import { Input, Label, Select } from '../components/ui/Input'
 import { Modal } from '../components/ui/Modal'
 
-function urgencyBadge(instance: ObligationInstanceWithRelations) {
-  if (instance.status === 'concluida') {
-    return <span style={{ color: 'var(--lc-success)', fontWeight: 600 }}>Concluída</span>
-  }
-  const daysUntil = Math.round(
-    (new Date(`${instance.due_date}T00:00:00Z`).getTime() - new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`).getTime()) /
-      (1000 * 60 * 60 * 24),
-  )
+function daysUntilDue(dueDateISO: string): number {
+  const due = new Date(`${dueDateISO}T00:00:00Z`).getTime()
+  const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`).getTime()
+  return Math.round((due - today) / (1000 * 60 * 60 * 24))
+}
+
+function competenciaLabel(dueDateISO: string): string {
+  const [year, month] = dueDateISO.split('-')
+  return `${month}/${year}`
+}
+
+function dataPrevistaEnvio(dueDateISO: string, clientNoticeDays: number | null): string {
+  if (clientNoticeDays == null) return '—'
+  const due = new Date(`${dueDateISO}T00:00:00Z`)
+  due.setUTCDate(due.getUTCDate() - clientNoticeDays)
+  return formatDateBR(due.toISOString().slice(0, 10))
+}
+
+function statusAlerta(instance: ObligationInstanceWithRelations): { label: string; color: string } {
+  if (instance.status === 'concluida') return { label: 'OK - ENTREGUE', color: 'var(--lc-success)' }
+  const remaining = daysUntilDue(instance.due_date)
   const alertWindow = instance.obligation?.alert_days_before ?? 5
-  if (daysUntil < 0) return <span style={{ color: 'var(--lc-danger)', fontWeight: 600 }}>Vencida</span>
-  if (daysUntil <= alertWindow) return <span style={{ color: 'var(--lc-warning)', fontWeight: 600 }}>Quase vencendo</span>
-  return <span style={{ color: '#6b7280' }}>A vencer</span>
+  if (remaining < 0) return { label: 'ATRASADO', color: 'var(--lc-danger)' }
+  if (remaining <= alertWindow) return { label: 'ATENÇÃO', color: 'var(--lc-warning)' }
+  return { label: 'NO PRAZO', color: '#6b7280' }
 }
 
 export function Obligations() {
@@ -46,6 +67,7 @@ export function Obligations() {
   const [instances, setInstances] = useState<ObligationInstanceWithRelations[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<Obligation | 'new' | null>(null)
+  const [historyInstance, setHistoryInstance] = useState<ObligationInstanceWithRelations | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   function load() {
@@ -70,8 +92,6 @@ export function Obligations() {
       setError((err as Error).message)
     }
   }
-
-  const pendingInstances = instances.filter((i) => i.status !== 'concluida')
 
   return (
     <div>
@@ -137,35 +157,55 @@ export function Obligations() {
       </Card>
 
       <Card>
-        <h2 style={{ fontSize: '1rem', color: 'var(--lc-navy)', marginTop: 0 }}>Próximas obrigações</h2>
+        <h2 style={{ fontSize: '1rem', color: 'var(--lc-navy)', marginTop: 0 }}>Controle de Entregas e Status de Alertas</h2>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--lc-border)' }}>
-                <th style={{ padding: '0.5rem' }}>Obrigação</th>
-                <th style={{ padding: '0.5rem' }}>Cliente</th>
-                <th style={{ padding: '0.5rem' }}>Vencimento</th>
-                <th style={{ padding: '0.5rem' }}>Situação</th>
+                <th style={{ padding: '0.5rem' }}>Cód Reg</th>
+                <th style={{ padding: '0.5rem' }}>Nome do Cliente</th>
+                <th style={{ padding: '0.5rem' }}>Regime Tributário</th>
+                <th style={{ padding: '0.5rem' }}>Obrigação / Rotina</th>
+                <th style={{ padding: '0.5rem' }}>Competência</th>
+                <th style={{ padding: '0.5rem' }}>Data Vencimento</th>
+                <th style={{ padding: '0.5rem' }}>Data Prevista Envio</th>
+                <th style={{ padding: '0.5rem' }}>Dias p/ Vencimento</th>
+                <th style={{ padding: '0.5rem' }}>Status Alerta</th>
+                <th style={{ padding: '0.5rem' }}>Data Conclusão</th>
+                <th style={{ padding: '0.5rem' }}>Status Entrega</th>
                 <th style={{ padding: '0.5rem' }}>Ações</th>
               </tr>
             </thead>
             <tbody>
-              {pendingInstances.map((i) => (
-                <tr key={i.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
-                  <td style={{ padding: '0.5rem' }}>{i.obligation?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{i.client?.name}</td>
-                  <td style={{ padding: '0.5rem' }}>{formatDateBR(i.due_date)}</td>
-                  <td style={{ padding: '0.5rem' }}>{urgencyBadge(i)}</td>
-                  <td style={{ padding: '0.5rem' }}>
-                    <Button onClick={() => handleComplete(i.id)}>Concluir</Button>
-                  </td>
-                </tr>
-              ))}
-              {pendingInstances.length === 0 && (
+              {instances.map((i) => {
+                const alerta = statusAlerta(i)
+                return (
+                  <tr key={i.id} style={{ borderBottom: '1px solid var(--lc-border)' }}>
+                    <td style={{ padding: '0.5rem' }}>{i.code}</td>
+                    <td style={{ padding: '0.5rem' }}>{i.client?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{i.client?.tax_regime ?? '—'}</td>
+                    <td style={{ padding: '0.5rem' }}>{i.obligation?.name}</td>
+                    <td style={{ padding: '0.5rem' }}>{competenciaLabel(i.due_date)}</td>
+                    <td style={{ padding: '0.5rem' }}>{formatDateBR(i.due_date)}</td>
+                    <td style={{ padding: '0.5rem' }}>{dataPrevistaEnvio(i.due_date, i.obligation?.client_notice_days ?? null)}</td>
+                    <td style={{ padding: '0.5rem' }}>{daysUntilDue(i.due_date)}</td>
+                    <td style={{ padding: '0.5rem', color: alerta.color, fontWeight: 600 }}>{alerta.label}</td>
+                    <td style={{ padding: '0.5rem' }}>{i.completed_at ? formatDateBR(i.completed_at.slice(0, 10)) : '—'}</td>
+                    <td style={{ padding: '0.5rem' }}>{i.status === 'concluida' ? 'CONCLUÍDO' : 'PENDENTE'}</td>
+                    <td style={{ padding: '0.5rem', display: 'flex', gap: '0.4rem' }}>
+                      {i.status !== 'concluida' && <Button onClick={() => handleComplete(i.id)}>Concluir</Button>}
+                      <Button variant="ghost" onClick={() => setHistoryInstance(i)}>
+                        Histórico
+                      </Button>
+                    </td>
+                  </tr>
+                )
+              })}
+              {instances.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ padding: '1rem', textAlign: 'center', color: '#6b7280' }}>
-                    Nenhuma obrigação pendente. Elas aparecem aqui depois de geradas (ver README sobre
-                    generate-obligation-instances).
+                  <td colSpan={12} style={{ padding: '1rem', textAlign: 'center', color: '#6b7280' }}>
+                    Nenhuma obrigação gerada ainda. Elas aparecem aqui depois de rodar generate-obligation-instances
+                    (ver README).
                   </td>
                 </tr>
               )}
@@ -173,6 +213,10 @@ export function Obligations() {
           </table>
         </div>
       </Card>
+
+      {historyInstance && (
+        <HistoryModal instance={historyInstance} onClose={() => setHistoryInstance(null)} />
+      )}
 
       {editing && (
         <ObligationModal
@@ -431,5 +475,69 @@ function ClientDatesSection({ obligationId }: { obligationId: string }) {
       </div>
       {error && <div style={{ color: 'var(--lc-danger)', fontSize: '0.85rem' }}>{error}</div>}
     </div>
+  )
+}
+
+const ACTION_LABELS: Record<string, string> = {
+  INSERT: 'Criado',
+  UPDATE: 'Alterado',
+  DELETE: 'Removido',
+}
+
+function formatFieldValue(value: unknown): string {
+  if (value === null || value === undefined) return '—'
+  return String(value)
+}
+
+function diffFields(oldData: Record<string, unknown> | null, newData: Record<string, unknown> | null) {
+  if (!oldData || !newData) return []
+  const keys = new Set([...Object.keys(oldData), ...Object.keys(newData)])
+  const diffs: { field: string; from: unknown; to: unknown }[] = []
+  for (const key of keys) {
+    if (key === 'created_at') continue
+    if (JSON.stringify(oldData[key]) !== JSON.stringify(newData[key])) {
+      diffs.push({ field: key, from: oldData[key], to: newData[key] })
+    }
+  }
+  return diffs
+}
+
+function HistoryModal({ instance, onClose }: { instance: ObligationInstanceWithRelations; onClose: () => void }) {
+  const [entries, setEntries] = useState<AuditLogEntry[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchInstanceHistory(instance.id)
+      .then(setEntries)
+      .finally(() => setLoading(false))
+  }, [instance.id])
+
+  return (
+    <Modal title={`Histórico — ${instance.code}`} onClose={onClose}>
+      {loading ? (
+        <div>Carregando...</div>
+      ) : entries.length === 0 ? (
+        <div style={{ color: '#6b7280', fontSize: '0.85rem' }}>Nenhum registro de auditoria encontrado.</div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', maxHeight: 400, overflowY: 'auto' }}>
+          {entries.map((entry) => (
+            <div key={entry.id} style={{ borderBottom: '1px solid var(--lc-border)', paddingBottom: '0.6rem' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--lc-navy)' }}>
+                {ACTION_LABELS[entry.action] ?? entry.action} — {new Date(entry.changed_at).toLocaleString('pt-BR')}
+              </div>
+              <div style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.3rem' }}>
+                por {entry.changed_by_profile?.full_name ?? 'Sistema (geração automática)'}
+              </div>
+              {entry.action === 'UPDATE' &&
+                diffFields(entry.old_data, entry.new_data).map((d) => (
+                  <div key={d.field} style={{ fontSize: '0.8rem' }}>
+                    <strong>{d.field}</strong>: {formatFieldValue(d.from)} → {formatFieldValue(d.to)}
+                  </div>
+                ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </Modal>
   )
 }

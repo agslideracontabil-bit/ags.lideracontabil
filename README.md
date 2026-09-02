@@ -84,7 +84,7 @@ Isso cria as tabelas (`profiles`, `clients`, `service_templates`, `task_instance
 
 ### Rodando as migrations seguintes
 
-Depois da `0001_init.sql`, rode também, na ordem, os arquivos de `supabase/migrations/`: `0002_fix_role_recursion.sql`, `0003_self_signup_profile.sql`, `0004_drop_self_signup_policy.sql`, `0005_client_registration_fields.sql` e `0006_obligations.sql` (mesmo processo: colar o conteúdo no SQL Editor e executar, ou `supabase db push` se estiver usando a CLI). O `0004` desfaz o `0003` de propósito — o cadastro de usuários acabou sendo feito só pelo admin (ver abaixo), então a policy de autocadastro não deve ficar ativa. O `0005` adiciona os campos de cadastro de cliente (regime tributário, funcionários, sócio/contato, e-mail) e um código amigável (`CLI-001`, `CLI-002`, ...) gerado automaticamente. O `0006` cria o módulo de **Obrigações e Rotinas** (ver seção própria abaixo).
+Depois da `0001_init.sql`, rode também, na ordem, os arquivos de `supabase/migrations/`: `0002_fix_role_recursion.sql`, `0003_self_signup_profile.sql`, `0004_drop_self_signup_policy.sql`, `0005_client_registration_fields.sql`, `0006_obligations.sql` e `0007_obligation_instance_audit.sql` (mesmo processo: colar o conteúdo no SQL Editor e executar, ou `supabase db push` se estiver usando a CLI). O `0004` desfaz o `0003` de propósito — o cadastro de usuários acabou sendo feito só pelo admin (ver abaixo), então a policy de autocadastro não deve ficar ativa. O `0005` adiciona os campos de cadastro de cliente (regime tributário, funcionários, sócio/contato, e-mail) e um código amigável (`CLI-001`, `CLI-002`, ...) gerado automaticamente. O `0006` cria o módulo de **Obrigações e Rotinas** (ver seção própria abaixo). O `0007` adiciona o código amigável das ocorrências (`REG-001`, ...) e a auditoria automática (ver "Controle de Entregas" abaixo).
 
 > **Importante**: em Authentication → Providers (ou Sign In / Providers, dependendo da versão do painel) → Email, deixe **desligado** "Allow new users to sign up" (autocadastro público). Sem a policy do passo acima, um novo usuário criado via `signUp` público nem conseguiria ter uma linha em `profiles`, mas é mais seguro travar isso na origem: cadastros só devem acontecer pela tela **Usuários** do app.
 
@@ -185,6 +185,12 @@ Duas Edge Functions cuidam da parte automática:
 - `send-obligation-alerts` — roda diariamente, verifica quais ocorrências estão "quase vencendo" (dentro dos "Dias de Antecedência do Alerta") ou "vencidas", e manda **um e-mail de resumo por destinatário** (não um e-mail por obrigação) via Gmail SMTP, com um intervalo de alguns segundos entre o envio de cada destinatário — isso mantém o volume de e-mails baixo e evita que a conta do Gmail seja sinalizada como enviando spam.
 
 > O campo **Prazo de Envio ao Cliente** é só informativo por enquanto (fica salvo no cadastro da obrigação) — o envio automático de e-mail é apenas para a equipe interna, não para os clientes.
+
+### Controle de Entregas e auditoria
+
+A segunda tabela da tela **Obrigações** ("Controle de Entregas e Status de Alertas") lista toda ocorrência gerada (`obligation_instances`), com código próprio (`REG-001`, ...), competência, vencimento, data prevista de envio ao cliente (vencimento − "Prazo de Envio ao Cliente"), dias para vencer, status do alerta (`NO PRAZO` / `ATENÇÃO` / `ATRASADO` / `OK - ENTREGUE`) e status de entrega (`PENDENTE` / `CONCLUÍDO`). A conclusão continua sendo manual, pelo botão **Concluir**.
+
+Toda criação, alteração ou remoção de uma ocorrência (geração automática, conclusão manual, etc.) é gravada automaticamente em `audit_log` por um trigger de banco (`obligation_instances_audit`, criado em `0007_obligation_instance_audit.sql`) — não depende do front-end lembrar de registrar nada. O botão **Histórico**, em cada linha, mostra essa auditoria: quem alterou (ou "Sistema (geração automática)", quando foi a function de geração), quando, e o que mudou.
 
 ### Publicando as duas functions
 

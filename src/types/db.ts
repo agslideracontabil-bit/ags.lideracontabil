@@ -104,6 +104,7 @@ export interface ObligationClientDate {
 
 export interface ObligationInstance {
   id: string
+  code: string
   obligation_id: string
   client_id: string
   due_date: string
@@ -115,6 +116,18 @@ export interface ObligationInstance {
 }
 
 export interface ObligationInstanceWithRelations extends ObligationInstance {
-  obligation: Pick<Obligation, 'id' | 'code' | 'name' | 'alert_days_before'> | null
-  client: Pick<Client, 'id' | 'name'> | null
+  obligation: Pick<Obligation, 'id' | 'code' | 'name' | 'alert_days_before' | 'client_notice_days'> | null
+  client: Pick<Client, 'id' | 'name' | 'tax_regime'> | null
+}
+
+export interface AuditLogEntry {
+  id: number
+  table_name: string
+  record_id: string
+  action: string
+  changed_by: string | null
+  changed_at: string
+  old_data: Record<string, unknown> | null
+  new_data: Record<string, unknown> | null
+  changed_by_profile: Pick<Profile, 'full_name'> | null
 }
