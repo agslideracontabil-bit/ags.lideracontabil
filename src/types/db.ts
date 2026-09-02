@@ -78,3 +78,43 @@ export interface DeadlineChangeRequestWithRelations extends DeadlineChangeReques
   }) | null
   requester: Pick<Profile, 'id' | 'full_name'> | null
 }
+
+export type DueRuleType = 'fixed_day' | 'last_business_day' | 'specific_date_per_client'
+
+export interface Obligation {
+  id: string
+  code: string
+  name: string
+  area: string
+  tax_regime: TaxRegime | null
+  due_rule_type: DueRuleType
+  due_day: number | null
+  alert_days_before: number
+  client_notice_days: number | null
+  active: boolean
+  created_at: string
+}
+
+export interface ObligationClientDate {
+  id: string
+  obligation_id: string
+  client_id: string
+  specific_date: string
+}
+
+export interface ObligationInstance {
+  id: string
+  obligation_id: string
+  client_id: string
+  due_date: string
+  status: TaskStatus
+  completed_at: string | null
+  completed_by: string | null
+  last_alert_sent_on: string | null
+  created_at: string
+}
+
+export interface ObligationInstanceWithRelations extends ObligationInstance {
+  obligation: Pick<Obligation, 'id' | 'code' | 'name' | 'alert_days_before'> | null
+  client: Pick<Client, 'id' | 'name'> | null
+}

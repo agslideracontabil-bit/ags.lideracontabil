@@ -11,6 +11,7 @@ const items: NavItem[] = [
   { to: '/', label: 'Dashboard' },
   { to: '/tasks', label: 'Tarefas' },
   { to: '/clients', label: 'Clientes' },
+  { to: '/obligations', label: 'Obrigações', roles: ['gerencia', 'admin_master'] },
   { to: '/approvals', label: 'Aprovações', roles: ['gerencia', 'admin_master'] },
   { to: '/templates', label: 'Templates de Serviço', roles: ['admin_master'] },
   { to: '/users', label: 'Usuários', roles: ['admin_master'] },

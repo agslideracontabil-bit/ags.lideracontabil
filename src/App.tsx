@@ -9,6 +9,7 @@ import { Clients } from './routes/Clients'
 import { Templates } from './routes/Templates'
 import { Users } from './routes/Users'
 import { Approvals } from './routes/Approvals'
+import { Obligations } from './routes/Obligations'
 
 export default function App() {
   return (
@@ -53,6 +54,16 @@ export default function App() {
               <RequireRole roles={['gerencia', 'admin_master']}>
                 <AppLayout>
                   <Approvals />
+                </AppLayout>
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/obligations"
+            element={
+              <RequireRole roles={['gerencia', 'admin_master']}>
+                <AppLayout>
+                  <Obligations />
                 </AppLayout>
               </RequireRole>
             }
